@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DrukTax2025" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/crimson_primary</item>
+        <item name="colorPrimaryVariant">@color/crimson_dark</item>
+        <item name="android:statusBarColor">@color/crimson_primary</item>
+        <item name="android:windowBackground">@color/surface_bg</item>
+    </style>
+</resources>

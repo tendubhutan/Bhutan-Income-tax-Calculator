@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bhutan Income Tax Calculator — Copyright@Prakash Sharma</title>
+  <meta name="description" content="Offline Bhutan Income Tax Calculator (2025 Act): Annual Salary + LTC & Leave Encashment, Rental Income, Personal Vehicle/Machinery Hire (Sec. 75), Other Income (Sec. 39), Small Business Presumptive Tax (15%), Multi-Child Education Relief & Multi-Source TDS/WHT." />
+  <meta name="theme-color" content="#881337" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Bhutan Tax" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23881337'/%3E%3Cpath d='M9 11.5h14M16 11.5v11.5M11.5 16.5h9' stroke='%23FDE68A' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --brand: #881337;
+      --brand-hover: #9f1239;
+      --brand-soft: #fff1f2;
+      --green: #047857;
+      --green-soft: #ecfdf5;
+      --amber: #92400e;
+      --amber-soft: #fffbeb;
+      --amber-border: #fcd34d;
+      --radius: 20px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; overscroll-behavior-y: contain; }
+    button, input { touch-action: manipulation; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(226,232,240,0.85);
+      padding-top: env(safe-area-inset-top);
+    }
+    .header-inner {
+      max-width: 1140px; margin: 0 auto; padding: 0 16px; height: 54px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); border: 0; background: none; cursor: pointer; padding: 0; text-align: left; min-width: 0; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+    .brand-title { font-weight: 700; font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-slogan { font-size: 10px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    @media (min-width: 640px) { .brand-title { font-size: 16px; } .brand-slogan { font-size: 11px; } }
+    .nav-desktop { display: none; gap: 4px; }
+    .nav-btn {
+      min-height: 40px; padding: 8px 14px; border-radius: 12px; border: 0; background: transparent;
+      color: #475569; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap;
+    }
+    .nav-btn.active { background: var(--brand-soft); color: var(--brand); }
+    .nav-btn:hover:not(.active) { background: #f1f5f9; color: var(--text); }
+    .btn-primary {
+      min-height: 40px; padding: 8px 14px; border-radius: 12px; border: 0;
+      background: var(--brand); color: #fff; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn-primary:hover { background: var(--brand-hover); }
+    .btn-primary:active, .btn-outline:active { transform: scale(0.98); }
+    .btn-outline {
+      min-height: 40px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: #fff; color: #334155; font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn-outline:hover { background: #f8fafc; }
+    main { max-width: 1140px; margin: 0 auto; padding: 18px 16px 92px; }
+    h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+    h2 { margin: 0; font-size: 16px; }
+    .sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .examples-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .examples-strip::-webkit-scrollbar { display: none; }
+    .mobile-hero {
+      margin-top: 14px; border-radius: 22px; padding: 18px;
+      background: linear-gradient(135deg, #4c0519 0%, #881337 58%, #5e0d27 100%);
+      color: #fff; box-shadow: 0 8px 20px rgba(76, 5, 25, 0.18);
+    }
+    .mobile-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .mobile-hero-btn {
+      min-height: 38px; padding: 7px 12px; border-radius: 12px; border: 0;
+      background: rgba(255,255,255,0.16); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .mobile-hero-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.16); font-size: 12px;
+    }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 16px; align-items: start; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+    }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .fields-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .fields-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .field label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .prefix { position: absolute; left: 12px; font-size: 13px; font-weight: 600; color: var(--muted); pointer-events: none; }
+    input[type="number"] {
+      width: 100%; min-height: 48px; padding: 10px 12px 10px 44px; border-radius: 14px;
+      border: 1px solid #cbd5e1; font-size: 16px; font-family: var(--mono); color: var(--text);
+      background: #f8fafc; outline: none; transition: border-color 0.15s, background 0.15s;
+    }
+    input[type="number"]:focus { background: #fff; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(136,19,55,0.12); }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+    .link-btn { border: 0; background: none; padding: 0; color: var(--brand); font-size: 11px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+    .seg { display: inline-grid; grid-auto-flow: column; gap: 4px; background: #f1f5f9; padding: 4px; border-radius: 12px; }
+    .seg button { min-height: 38px; padding: 6px 10px; border: 0; border-radius: 9px; background: transparent; color: #475569; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .seg button.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .stepper { display: inline-flex; align-items: center; gap: 8px; }
+    .stepper button { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border); background: #fff; font-size: 18px; font-weight: 600; cursor: pointer; color: var(--text); }
+    .stepper span { min-width: 28px; text-align: center; font-weight: 700; }
+    .note-box { background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--amber); border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.45; }
+    .soft-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .hero-amt { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; margin: 4px 0; }
+    .brand-txt { color: var(--brand); }
+    .green-txt { color: var(--green); }
+    .receipt-line { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 3px 0; }
+    .receipt-sub { padding-left: 12px; font-size: 11px; color: #065f46; }
+    .divider { border-top: 1px solid #f1f5f9; padding-top: 10px; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #f1f5f9; }
+    th { color: var(--muted); font-weight: 600; }
+    .right { text-align: right; }
+    .hidden { display: none !important; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(226,232,240,0.85); display: grid; grid-template-columns: repeat(3, 1fr);
+      height: 62px; padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(15,23,42,0.04);
+    }
+    .bottom-nav button {
+      border: 0; background: none; color: var(--muted); font-size: 11px; font-weight: 600;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    }
+    .bottom-nav .tab-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 3px 16px; border-radius: 999px; transition: background 0.15s;
+    }
+    .bottom-nav button.active { color: var(--brand); }
+    .bottom-nav button.active .tab-pill { background: #ffe4e6; color: var(--brand); }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,0.55); display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+    .modal { background: #fff; border-radius: 24px 24px 0 0; max-width: 480px; width: 100%; padding: 20px; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto; }
+    footer { border-top: 1px solid var(--border); background: #fff; padding: 18px 16px 84px; font-size: 12px; color: var(--muted); }
+    .footer-inner { max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    @media (min-width: 640px) {
+      .fields-2 { grid-template-columns: repeat(2, 1fr); }
+      .fields-3 { grid-template-columns: repeat(3, 1fr); }
+      .modal-backdrop { align-items: center; padding: 16px; }
+      .modal { border-radius: 20px; }
+    }
+    @media (min-width: 768px) {
+      :root { --radius: 16px; }
+      .header-inner { height: 64px; }
+      .card { padding: 20px; box-shadow: none; }
+      input[type="number"] { background: #fff; border-radius: 12px; }
+      .nav-desktop { display: flex; }
+      .bottom-nav { display: none; }
+      main { padding: 28px 24px 44px; }
+      footer { padding-bottom: 20px; }
+    }
+    @media (min-width: 1024px) {
+      .mobile-hero { display: none; }
+      .grid { grid-template-columns: 7fr 5fr; gap: 24px; }
+      .sticky-col { position: sticky; top: 80px; }
+    }
+    @media print {
+      header, .bottom-nav, footer, .no-print, .mobile-hero { display: none !important; }
+      body { background: #fff; }
+      .card { border-color: #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <button class="brand" onclick="switchTab('calc')">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="flex-shrink:0;">
+          <rect width="32" height="32" rx="8" fill="#881337"/>
+          <path d="M9 11.5h14M16 11.5v11.5M11.5 16.5h9" stroke="#FDE68A" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-title">Bhutan Income Tax Calculator</span>
+          <span class="brand-slogan">Copyright@Prakash Sharma</span>
+        </span>
+      </button>
+      <nav class="nav-desktop">
+        <button class="nav-btn active" id="dnav-calc" onclick="switchTab('calc')">Tax Calculator</button>
+        <button class="nav-btn" id="dnav-tds" onclick="switchTab('tds')">Monthly TDS</button>
+        <button class="nav-btn" id="dnav-ref" onclick="switchTab('ref')">Slabs &amp; Rules</button>
+      </nav>
+      <button class="btn-primary" id="installBtn" onclick="shareFromAndroid()">Share</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: TAX CALCULATOR -->
+    <section id="tab-calc">
+      <div class="row">
+        <div>
+          <h1>Bhutan Income Tax Calculator</h1>
+          <p class="sub">Offline 2025 Act Estimator · Annual Salary (+ LTC), Rental, Vehicle Hire, Business &amp; Multi-Source TDS</p>
+        </div>
+        <div class="examples-strip no-print">
+          <button class="btn-outline" onclick="loadExample('salary')">Ex: Salary 960k</button>
+          <button class="btn-outline" onclick="loadExample('shop')">Ex: Shop 3.5M</button>
+          <button class="btn-outline" onclick="loadExample('mixed')">Ex: Salary + Rent</button>
+          <button class="btn-outline" onclick="resetCalc()">Clear</button>
+        </div>
+      </div>
+
+      <!-- Native Mobile Hero Card -->
+      <div class="mobile-hero">
+        <div class="mobile-hero-top">
+          <div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#fecdd3;" id="mHeroLabel">Final Tax Payable</div>
+            <div class="mono" style="font-size:30px;font-weight:700;margin-top:4px;" id="mHeroAmt">Nu. 0</div>
+          </div>
+          <button class="mobile-hero-btn" onclick="document.getElementById('summaryCard').scrollIntoView({behavior:'smooth'})">Breakdown ↓</button>
+        </div>
+        <div class="mobile-hero-stats">
+          <div>
+            <div style="font-size:10px;text-transform:uppercase;color:#fecdd3;">Taxable</div>
+            <div class="mono" style="font-weight:700;margin-top:2px;" id="mHeroTaxable">Nu. 0</div>
+          </div>
+          <div>
+            <div style="font-size:10px;text-transform:uppercase;color:#fecdd3;">Eff. Rate</div>
+            <div class="mono" style="font-weight:700;margin-top:2px;" id="mHeroEff">0.00%</div>
+          </div>
+          <div class="right">
+            <div style="font-size:10px;text-transform:uppercase;color:#fecdd3;">Top Slab</div>
+            <div class="mono" style="font-weight:700;color:#fde68a;margin-top:2px;" id="mHeroSlab">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="stack">
+          <!-- Step 1: Employment (Annual Only + LTC & Leave Encashment) -->
+          <div class="card stack">
+            <div class="row">
+              <div>
+                <h2>1. Employment Income (Annual Salary)</h2>
+                <p class="sub">Annual salary, allowances, LTC &amp; leave encashment · Auto 15% ded. up to Nu. 150,000 (Sec. 44)</p>
+              </div>
+              <span class="mono" style="font-size:12px;font-weight:700;" id="salaryNetLabel"></span>
+            </div>
+            <div class="fields-2">
+              <div class="field">
+                <label for="salaryAmount">Gross Annual Salary &amp; Allowances</label>
+                <div class="input-wrap"><span class="prefix">Nu.</span><input id="salaryAmount" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div>
+                <div class="hint">Basic pay, allowances, bonus &amp; overtime for the full year.</div>
+              </div>
+              <div class="field">
+                <label for="ltcLeave">LTC &amp; Leave Encashment (Annual)</label>
+                <div class="input-wrap"><span class="prefix">Nu.</span><input id="ltcLeave" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div>
+                <div class="hint">Leave Travel Concession &amp; Leave Encashment (Sec. 22).</div>
+              </div>
+            </div>
+            <div class="hint" id="salaryDedHint" style="border-top:1px solid #f1f5f9;padding-top:8px;"></div>
+          </div>
+
+          <!-- Step 2: Rental -->
+          <div class="card stack">
+            <div class="row">
+              <div>
+                <h2>2. Rental Income (Building / House)</h2>
+                <p class="sub">Auto 20% repairs + loan interest, property tax &amp; insurance (Sec. 74)</p>
+              </div>
+              <span class="mono" style="font-size:12px;font-weight:700;" id="rentNetLabel"></span>
+            </div>
+            <div class="field">
+              <label for="rentalGross"><span>Annual Gross Rent Received</span><span class="mono" id="rentRepairLabel">Auto 20% repairs</span></label>
+              <div class="input-wrap"><span class="prefix">Nu.</span><input id="rentalGross" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div>
+            </div>
+            <div class="fields-3">
+              <div class="field"><label for="rentalInterest">FI Loan Interest</label><div class="input-wrap"><span class="prefix">Nu.</span><input id="rentalInterest" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div></div>
+              <div class="field"><label for="rentalTax">Property Tax</label><div class="input-wrap"><span class="prefix">Nu.</span><input id="rentalTax" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div></div>
+              <div class="field"><label for="rentalIns">Property Insurance</label><div class="input-wrap"><span class="prefix">Nu.</span><input id="rentalIns" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div></div>
+            </div>
+            <div class="hint">Only these 4 items are deductible under Sec. 74 (capped at gross rent). Garbage, water &amp; electricity are not deductible.</div>
+          </div>
+
+          <!-- Step 3: Other Income (Vehicle/Machinery Hire Sec. 75 + Other Sec. 39) -->
+          <div class="card stack">
+            <div class="row">
+              <div>
+                <h2>3. Other Income (Optional)</h2>
+                <p class="sub">Personal vehicle/machinery hire (Sec. 75) &amp; other taxable sources (Sec. 39)</p>
+              </div>
+              <span class="mono" style="font-size:12px;font-weight:700;" id="otherNetLabel"></span>
+            </div>
+            <div class="field">
+              <label for="vehicleHire"><span>Rental of Personal Vehicle / Machinery Hire (Gross Annual)</span><span class="mono" id="vehicleHireNet">Auto 20% ded. (Sec. 75)</span></label>
+              <div class="input-wrap"><span class="prefix">Nu.</span><input id="vehicleHire" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div>
+              <div class="hint">Enter full gross annual hire of personal vehicle, machinery, or movable property — 20% is automatically deducted (80% taxable under Sec. 75).</div>
+            </div>
+            <div class="field">
+              <label for="otherIncome"><span>Other Taxable Income (No Deductions — Sec. 39)</span><span class="mono">100% Taxable</span></label>
+              <div class="input-wrap"><span class="prefix">Nu.</span><input id="otherIncome" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div>
+              <div class="hint">Royalties, sitting fees, honorariums, partner profit share, or other recurring income. No expense deductions allowed under Section 39.</div>
+            </div>
+            <div class="hint" style="border-top:1px solid #f1f5f9;padding-top:8px;">
+              <strong>Note on FD, Dividends &amp; Lottery:</strong> Fixed Deposit interest (≤ Nu. 400k), Dividends (≤ Nu. 300k), and Lottery (≤ Nu. 5k/win) are exempt; any excess is taxed separately via Final WHT at source (10% / 20%) under Sec. 280 and is excluded from your PIT slabs.
+            </div>
+          </div>
+
+          <!-- Step 4: Business -->
+          <div class="card stack">
+            <div class="row">
+              <div>
+                <h2>4. Business / Presumptive Income</h2>
+                <p class="sub">Small business 15% presumptive (Sch. 2) or regular profit &amp; loss</p>
+              </div>
+              <div class="seg">
+                <button id="biz-pres" class="active" onclick="setBizMode('presumptive')">Presumptive (15%)</button>
+                <button id="biz-reg" onclick="setBizMode('regular')">Regular Business</button>
+              </div>
+            </div>
+            <div id="bizPresWrap" class="stack">
+              <div class="field">
+                <label for="presSales"><span>Annual Total Sales / Turnover</span><span class="mono" id="presTaxableLabel">Cap: Nu. 5,000,000</span></label>
+                <div class="input-wrap"><span class="prefix">Nu.</span><input id="presSales" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div>
+                <div class="hint">Taxable = 15% of sales (≤ Nu. 2M = Nu. 0 tax · max Nu. 5M = Nu. 35,000 tax).</div>
+              </div>
+              <div id="presWarn" class="note-box hidden"></div>
+            </div>
+            <div id="bizRegWrap" class="fields-2 hidden">
+              <div class="field"><label for="bizRev">Annual Gross Business Revenue</label><div class="input-wrap"><span class="prefix">Nu.</span><input id="bizRev" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div></div>
+              <div class="field"><label for="bizExp">Allowable Business Expenses</label><div class="input-wrap"><span class="prefix">Nu.</span><input id="bizExp" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div></div>
+            </div>
+          </div>
+
+          <!-- Step 5: Reliefs, Child Allowance & Multi-Source TDS -->
+          <div class="card stack">
+            <div>
+              <h2>5. Reliefs, Child Allowance &amp; TDS Paid</h2>
+              <p class="sub">Multi-child education relief, Sec. 160 child credit &amp; multi-source TDS/WHT</p>
+            </div>
+
+            <div id="purePresNote" class="soft-box hidden" style="font-size:12px;">
+              Under <strong>Schedule 2 (Presumptive Tax)</strong>, personal Schedule 6 reliefs do not apply — only Child Tax Credit (Sec. 160) and WHT/Prepayments apply.
+            </div>
+
+            <div class="soft-box row">
+              <div>
+                <div style="font-size:13px;font-weight:600;">Child Tax Credit (Children &lt; 18)</div>
+                <div class="hint" id="childCreditHint">Sec. 160 · 1st: 1k · 2nd: 1.25k · 3rd: 5k · 4th+: 10k each</div>
+              </div>
+              <div class="stepper">
+                <button type="button" onclick="stepChildCredit(-1)">−</button>
+                <span class="mono" id="childCreditVal">0</span>
+                <button type="button" onclick="stepChildCredit(1)">+</button>
+              </div>
+            </div>
+
+            <div id="personalReliefsWrap" class="stack">
+              <div class="stack" style="gap:8px;">
+                <div class="row">
+                  <span style="font-size:13px;font-weight:600;">Education Relief (Self / Children)</span>
+                  <span class="mono green-txt" style="font-size:12px;font-weight:700;" id="eduReliefAmt"></span>
+                </div>
+                <div class="seg" style="width:100%;">
+                  <button id="edu-none" class="active" onclick="setEduMode('none')">None</button>
+                  <button id="edu-flat" onclick="setEduMode('no_receipts')">Flat 50k / Child</button>
+                  <button id="edu-rec" onclick="setEduMode('with_receipts')">Receipts (350k)</button>
+                </div>
+                <div id="eduDetailWrap" class="soft-box stack hidden" style="gap:10px;">
+                  <div class="row">
+                    <div>
+                      <div style="font-size:12px;font-weight:600;">Number of Qualifying Children / Persons</div>
+                      <div class="hint" id="eduCapHint">Nu. 350,000 × 1 = Nu. 350,000 max cap</div>
+                    </div>
+                    <div class="stepper">
+                      <button type="button" onclick="stepEduChildren(-1)">−</button>
+                      <span class="mono" id="eduChildVal">1</span>
+                      <button type="button" onclick="stepEduChildren(1)">+</button>
+                    </div>
+                  </div>
+                  <div id="eduExpWrap" class="field hidden">
+                    <label for="eduExp"><span>Total Annual Education Expenses</span><span class="mono" id="eduExpCap"></span></label>
+                    <div class="input-wrap"><span class="prefix">Nu.</span><input id="eduExp" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div>
+                  </div>
+                </div>
+                <div id="sec161Warn" class="note-box hidden"></div>
+              </div>
+
+              <div class="field">
+                <label for="healthContrib"><span>1% Health Contribution (100% Deductible)</span><button type="button" class="link-btn" onclick="fill1PctHealth()">Fill 1% of Salary</button></label>
+                <div class="input-wrap"><span class="prefix">Nu.</span><input id="healthContrib" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div>
+              </div>
+
+              <details>
+                <summary style="cursor:pointer;font-size:12px;font-weight:600;color:#334155;">More Reliefs: First-Home Loan (200k), Insurance (50k), Disability (40k) &amp; Donations</summary>
+                <div class="stack" style="margin-top:10px;">
+                  <div class="fields-2">
+                    <div class="field"><label for="homeLoan">First-Home Loan Interest (Cap 200k)</label><div class="input-wrap"><span class="prefix">Nu.</span><input id="homeLoan" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div></div>
+                    <div class="field"><label for="lifeIns">Life Insurance (Cap 50k)</label><div class="input-wrap"><span class="prefix">Nu.</span><input id="lifeIns" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div></div>
+                    <div class="field"><label for="healthIns">Health Insurance (Cap 50k)</label><div class="input-wrap"><span class="prefix">Nu.</span><input id="healthIns" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div></div>
+                    <div class="field"><label for="donations">Approved Donations (Max 5% Adj.)</label><div class="input-wrap"><span class="prefix">Nu.</span><input id="donations" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div></div>
+                  </div>
+                  <label class="soft-box row" style="cursor:pointer;">
+                    <span style="font-size:12px;font-weight:600;">Disability Relief (MoH Certified · Flat Nu. 40,000)</span>
+                    <input id="disabilityChk" type="checkbox" style="width:18px;height:18px;" onchange="recalc()" />
+                  </label>
+                </div>
+              </details>
+            </div>
+
+            <div class="divider stack" style="gap:10px;">
+              <div class="row">
+                <div>
+                  <div style="font-size:13px;font-weight:700;">Less: TDS / WHT &amp; Advance Tax Already Paid</div>
+                  <div class="hint">Enter creditable tax deducted from salary, rental, vehicle hire/other income, or business</div>
+                </div>
+                <span class="mono green-txt" style="font-size:12px;font-weight:700;" id="totalTdsLabel"></span>
+              </div>
+              <div class="fields-2">
+                <div class="field">
+                  <label for="salaryTds"><span>Salary TDS (Employer)</span><button type="button" class="link-btn" onclick="estSalaryTds()">Est. TDS</button></label>
+                  <div class="input-wrap"><span class="prefix">Nu.</span><input id="salaryTds" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div>
+                </div>
+                <div class="field">
+                  <label for="rentalTds"><span>Rental TDS / WHT (5%)</span><button type="button" class="link-btn" onclick="fillRentalWht()">Fill 5%</button></label>
+                  <div class="input-wrap"><span class="prefix">Nu.</span><input id="rentalTds" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div>
+                </div>
+                <div class="field">
+                  <label for="otherTds"><span>Other / Vehicle Hire WHT (5%)</span><button type="button" class="link-btn" onclick="fillOtherWht()">Fill 5%</button></label>
+                  <div class="input-wrap"><span class="prefix">Nu.</span><input id="otherTds" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div>
+                </div>
+                <div class="field">
+                  <label for="bizTds"><span>Business WHT (2%) / Advance</span><button type="button" class="link-btn" onclick="fillBizWht()">Fill 2%</button></label>
+                  <div class="input-wrap"><span class="prefix">Nu.</span><input id="bizTds" type="number" min="0" inputmode="decimal" placeholder="0" oninput="recalc()" /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Summary Receipt -->
+        <div class="sticky-col" id="summaryCard">
+          <div class="card stack">
+            <div>
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);" id="heroLabel">Final Tax Payable</div>
+              <div class="hero-amt mono green-txt" id="heroAmt">Nu. 0</div>
+              <div class="hint" id="heroMeta">Effective Rate: 0.00% · Top Slab: 0%</div>
+            </div>
+            <div class="divider" id="receiptRows"></div>
+            <details>
+              <summary style="cursor:pointer;font-size:12px;font-weight:600;color:#334155;">View Progressive Slab Breakdown</summary>
+              <div style="margin-top:10px;overflow-x:auto;">
+                <table>
+                  <thead><tr><th>Slab (Schedule 1)</th><th class="right">Rate</th><th class="right">Tax</th></tr></thead>
+                  <tbody id="slabTableBody"></tbody>
+                </table>
+              </div>
+            </details>
+            <div class="fields-3 no-print">
+              <button class="btn-outline" id="copyBtn" onclick="copySummary()">Copy</button>
+              <button class="btn-outline" onclick="if(window.DrukTaxAndroid){window.DrukTaxAndroid.printSummary()}else{window.print()}">Print</button>
+              <button class="btn-outline" onclick="resetCalc()">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MONTHLY TDS -->
+    <section id="tab-tds" class="hidden">
+      <h1>Monthly Salary TDS Estimator</h1>
+      <p class="sub">Rule 153 &amp; Annexure I (Rules 2025) · Gross Monthly Salary reduced by 15%</p>
+      <div class="grid">
+        <div class="card stack">
+          <div class="field">
+            <label for="mGross">Gross Monthly Salary &amp; Allowances</label>
+            <div class="input-wrap"><span class="prefix">Nu.</span><input id="mGross" type="number" min="0" value="80000" inputmode="decimal" oninput="recalcMonthly()" /></div>
+            <div class="hint">TDS applies when 85% of gross monthly salary exceeds Nu. 25,000 (gross &gt; Nu. 29,412/mo).</div>
+          </div>
+          <label class="soft-box row" style="cursor:pointer;">
+            <span style="font-size:13px;font-weight:600;">Include 1% Health Contribution</span>
+            <input id="mHealthChk" type="checkbox" checked style="width:18px;height:18px;" onchange="recalcMonthly()" />
+          </label>
+          <div class="fields-2">
+            <div class="field"><label for="mPf">Employee PF (Monthly)</label><div class="input-wrap"><span class="prefix">Nu.</span><input id="mPf" type="number" min="0" placeholder="0" oninput="recalcMonthly()" /></div></div>
+            <div class="field"><label for="mOther">Other Deductions (GIS/Loans)</label><div class="input-wrap"><span class="prefix">Nu.</span><input id="mOther" type="number" min="0" placeholder="0" oninput="recalcMonthly()" /></div></div>
+          </div>
+          <button class="btn-primary" style="justify-content:center;" onclick="transferTdsToCalc()">Use in Tax Calculator →</button>
+        </div>
+        <div class="card stack">
+          <div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);">Monthly Employer TDS (Annexure I)</div>
+            <div class="hero-amt mono brand-txt" id="mTdsAmt">Nu. 0</div>
+          </div>
+          <div class="soft-box" style="background:var(--green-soft);border-color:#a7f3d0;">
+            <div style="font-size:12px;color:var(--green);font-weight:600;">Estimated Net Monthly Take-Home</div>
+            <div class="mono green-txt" style="font-size:24px;font-weight:700;margin-top:2px;" id="mTakeHome">Nu. 0</div>
+          </div>
+          <div class="divider" id="mBreakdown"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SLABS & RULES -->
+    <section id="tab-ref" class="hidden">
+      <h1>Bhutan 2025 Tax Slabs &amp; Rules</h1>
+      <p class="sub">Income Tax Act of Bhutan 2025 &amp; Rules 2025 · Effective 1st January 2026</p>
+      <div class="stack" style="margin-top:16px;">
+        <div class="card">
+          <h2 style="margin-bottom:10px;">Schedule 1 · Individual Progressive Income Tax Slabs</h2>
+          <table>
+            <thead><tr><th>Annual Taxable Income</th><th class="right">Rate</th><th>Formula</th></tr></thead>
+            <tbody id="refSlabsBody"></tbody>
+          </table>
+        </div>
+        <div class="fields-2">
+          <div class="card stack">
+            <h2>Schedule 2 · Presumptive Business Tax</h2>
+            <div class="hint" style="font-size:13px;color:#334155;">
+              • Taxable Income = <strong>15% of Qualifying Annual Sales</strong><br/>
+              • Sales ≤ Nu. 2,000,000 → <strong>Nu. 0 tax</strong><br/>
+              • Maximum Cap: <strong>Nu. 5,000,000</strong> (Max tax Nu. 35,000)<br/>
+              • Applies only to non-GST small businesses with business income only.
+            </div>
+          </div>
+          <div class="card stack">
+            <h2>Schedule 6 · Key Reliefs &amp; Deductions</h2>
+            <div class="hint" style="font-size:13px;color:#334155;">
+              • Employment Deduction (Sec. 44): <strong>15% up to Nu. 150,000</strong> (incl. LTC &amp; Leave Encashment)<br/>
+              • Rental Building (Sec. 74): <strong>20% repairs + FI interest + property tax + insurance</strong><br/>
+              • Vehicle / Machinery Hire (Sec. 75): <strong>20% auto deduction (80% taxable)</strong><br/>
+              • Other Sources (Sec. 39): <strong>No deductions (100% taxable)</strong><br/>
+              • Education Relief: <strong>Nu. 350k/child</strong> (receipts) or <strong>Nu. 50k/child</strong> (flat)<br/>
+              • Child Credit (Sec. 160): <strong>1k / 1.25k / 5k / 10k+</strong> (not same child as education)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>Based on Income Tax Act of Bhutan 2025 &amp; Rules 2025 (Effective 1 Jan 2026)</span>
+      <span>Offline Web App · File final return on DRC RAMIS portal</span>
+    </div>
+  </footer>
+
+  <nav class="bottom-nav">
+    <button class="active" id="mnav-calc" onclick="switchTab('calc')">
+      <span class="tab-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+      </span>
+      <span>Calculator</span>
+    </button>
+    <button id="mnav-tds" onclick="switchTab('tds')">
+      <span class="tab-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+      </span>
+      <span>Monthly TDS</span>
+    </button>
+    <button id="mnav-ref" onclick="switchTab('ref')">
+      <span class="tab-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      </span>
+      <span>Slabs &amp; Rules</span>
+    </button>
+  </nav>
+
+  <!-- Cross-Platform PWA Install Modal -->
+  <div id="installModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeInstallModal()">
+    <div class="modal stack">
+      <div class="row">
+        <div>
+          <h2>Install Bhutan Income Tax Calculator</h2>
+          <p class="sub">Works offline on Windows, iOS, macOS &amp; Android</p>
+        </div>
+        <button class="btn-outline" onclick="closeInstallModal()">Close</button>
+      </div>
+      <button id="nativeInstallBtn" class="btn-primary hidden" style="justify-content:center;width:100%;" onclick="triggerNativeInstall()">Install Bhutan Income Tax Calculator Now</button>
+      <div class="soft-box" style="font-size:12px;line-height:1.55;">
+        <strong>Windows (Chrome / Edge):</strong> Click the Install App icon in the address bar (or Edge Menu → Apps → Install this site as an app).<br/><br/>
+        <strong>iOS / iPadOS (Safari):</strong> Tap the <strong>Share</strong> icon → <strong>Add to Home Screen</strong> → <strong>Add</strong>.<br/><br/>
+        <strong>macOS (Safari 17+ / Chrome):</strong> In Safari click <strong>File → Add to Dock…</strong>; in Chrome/Edge click the Install icon in the address bar.<br/><br/>
+        <strong>Android (Chrome / Edge):</strong> Tap menu (⋮) → <strong>Install app</strong> or <strong>Add to Home screen</strong>.
+      </div>
+      <div class="hint">Tip: If you opened this file locally (file://), it already works 100% offline in your browser and can be shared freely with others!</div>
+    </div>
+  </div>
+
+  <script>
+    const SLABS = [
+      { label: 'Up to Nu. 300,000', min: 0, max: 300000, rate: 0, formula: 'Nil' },
+      { label: 'Nu. 300,001 – 500,000', min: 300000, max: 500000, rate: 0.05, formula: '5% over 300,000' },
+      { label: 'Nu. 500,001 – 750,000', min: 500000, max: 750000, rate: 0.10, formula: '10,000 + 10% over 500,000' },
+      { label: 'Nu. 750,001 – 1,200,000', min: 750000, max: 1200000, rate: 0.15, formula: '35,000 + 15% over 750,000' },
+      { label: 'Nu. 1,200,001 – 2,000,000', min: 1200000, max: 2000000, rate: 0.20, formula: '102,500 + 20% over 1,200,000' },
+      { label: 'Nu. 2,000,001 – 3,500,000', min: 2000000, max: 3500000, rate: 0.25, formula: '262,500 + 25% over 2,000,000' },
+      { label: 'Exceeds Nu. 3,500,000', min: 3500000, max: null, rate: 0.30, formula: '637,500 + 30% over 3,500,000' }
+    ];
+
+    let state = { bizMode: 'presumptive', eduMode: 'none', eduChildren: 1, childCredit: 0 };
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('nativeInstallBtn').classList.remove('hidden');
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      document.getElementById('nativeInstallBtn').classList.add('hidden');
+    });
+    
+
+    function openInstallModal() { document.getElementById('installModal').classList.remove('hidden'); }
+    function closeInstallModal() { document.getElementById('installModal').classList.add('hidden'); }
+    async function triggerNativeInstall() {
+      if (!deferredPrompt) return;
+      await deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('nativeInstallBtn').classList.add('hidden');
+      closeInstallModal();
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const num = (id) => { const v = parseFloat($(id).value); return Number.isFinite(v) && v > 0 ? v : 0; };
+    const fmt = (v) => {
+      const s = Number.isFinite(v) ? v : 0;
+      const a = Math.round(Math.abs(s)).toLocaleString('en-US');
+      return s < 0 ? '-Nu. ' + a : 'Nu. ' + a;
+    };
+
+    function applySlabs(income) {
+      const inc = Math.max(0, income);
+      let total = 0, marginal = 0;
+      const rows = SLABS.map((s) => {
+        const up = s.max === null ? Infinity : s.max;
+        const inSlab = inc > s.min ? Math.max(0, Math.min(inc, up) - s.min) : 0;
+        const tax = inSlab * s.rate;
+        total += tax;
+        if ((inc === 0 && s.min === 0) || (inc > s.min && (s.max === null || inc <= s.max))) marginal = s.rate;
+        return { ...s, inSlab, tax };
+      });
+      return { total, marginal, rows };
+    }
+
+    function calcChildCredit(c) {
+      let t = 0;
+      if (c >= 1) t += 1000;
+      if (c >= 2) t += 1250;
+      if (c >= 3) t += 5000;
+      if (c >= 4) t += (c - 3) * 10000;
+      return t;
+    }
+
+    function calcMonthlyTdsAmt(gross) {
+      const base = Math.max(0, gross * 0.85);
+      if (base <= 25000) return { base, tds: 0 };
+      if (base <= 323100) {
+        const top = Math.ceil(base / 100) * 100;
+        return { base, tds: Math.round(applySlabs(top * 12).total / 12) };
+      }
+      return { base, tds: Math.round((base - 291600) * 0.3 + 53108) };
+    }
+
+    function switchTab(id) {
+      ['calc','tds','ref'].forEach((t) => {
+        $('tab-' + t).classList.toggle('hidden', t !== id);
+        $('dnav-' + t).classList.toggle('active', t === id);
+        $('mnav-' + t).classList.toggle('active', t === id);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setBizMode(m) {
+      state.bizMode = m;
+      $('biz-pres').classList.toggle('active', m === 'presumptive');
+      $('biz-reg').classList.toggle('active', m === 'regular');
+      $('bizPresWrap').classList.toggle('hidden', m !== 'presumptive');
+      $('bizRegWrap').classList.toggle('hidden', m !== 'regular');
+      recalc();
+    }
+
+    function setEduMode(m) {
+      state.eduMode = m;
+      $('edu-none').classList.toggle('active', m === 'none');
+      $('edu-flat').classList.toggle('active', m === 'no_receipts');
+      $('edu-rec').classList.toggle('active', m === 'with_receipts');
+      $('eduDetailWrap').classList.toggle('hidden', m === 'none');
+      $('eduExpWrap').classList.toggle('hidden', m !== 'with_receipts');
+      recalc();
+    }
+
+    function stepChildCredit(d) {
+      state.childCredit = Math.max(0, Math.min(12, state.childCredit + d));
+      $('childCreditVal').textContent = state.childCredit;
+      recalc();
+    }
+
+    function stepEduChildren(d) {
+      state.eduChildren = Math.max(1, Math.min(12, state.eduChildren + d));
+      $('eduChildVal').textContent = state.eduChildren;
+      recalc();
+    }
+
+    function fill1PctHealth() {
+      const annual = num('salaryAmount') + num('ltcLeave');
+      $('healthContrib').value = Math.round(annual * 0.01) || '';
+      recalc();
+    }
+    function estSalaryTds() {
+      const annual = num('salaryAmount') + num('ltcLeave');
+      $('salaryTds').value = calcMonthlyTdsAmt(annual / 12).tds * 12 || '';
+      recalc();
+    }
+    function fillRentalWht() { $('rentalTds').value = Math.round(num('rentalGross') * 0.05) || ''; recalc(); }
+    function fillOtherWht() { $('otherTds').value = Math.round((num('vehicleHire') + num('otherIncome')) * 0.05) || ''; recalc(); }
+    function fillBizWht() {
+      const base = state.bizMode === 'presumptive' ? num('presSales') : num('bizRev');
+      $('bizTds').value = Math.round(base * 0.02) || '';
+      recalc();
+    }
+
+    function resetCalc() {
+      ['salaryAmount','ltcLeave','rentalGross','rentalInterest','rentalTax','rentalIns','vehicleHire','otherIncome','presSales','bizRev','bizExp','eduExp','healthContrib','homeLoan','lifeIns','healthIns','donations','salaryTds','rentalTds','otherTds','bizTds'].forEach((id) => $(id).value = '');
+      $('disabilityChk').checked = false;
+      state.childCredit = 0; state.eduChildren = 1;
+      $('childCreditVal').textContent = '0'; $('eduChildVal').textContent = '1';
+      setBizMode('presumptive'); setEduMode('none');
+      recalc();
+    }
+
+    function loadExample(kind) {
+      resetCalc();
+      if (kind === 'salary') { $('salaryAmount').value = 960000; $('ltcLeave').value = 35000; $('healthContrib').value = 9950; }
+      else if (kind === 'shop') { $('presSales').value = 3500000; }
+      else if (kind === 'mixed') { $('salaryAmount').value = 960000; $('rentalGross').value = 480000; $('rentalTax').value = 12000; $('healthContrib').value = 9600; }
+      recalc();
+    }
+
+    let lastSummaryText = '';
+    function recalc() {
+      const grossSal = num('salaryAmount') + num('ltcLeave');
+      const empDed = Math.min(grossSal * 0.15, 150000);
+      const netSal = Math.max(0, grossSal - empDed);
+      $('salaryNetLabel').textContent = grossSal > 0 ? 'Net: ' + fmt(netSal) : '';
+      $('salaryDedHint').textContent = grossSal > 0
+        ? 'Gross Total: ' + fmt(grossSal) + ' · 15% Deduction: -' + fmt(empDed) + ' · Taxable Salary: ' + fmt(netSal)
+        : 'Leave 0 if you do not have employment income.';
+
+      const rentG = num('rentalGross');
+      const rentRep = rentG * 0.2;
+      const rentDed = rentG > 0 ? Math.min(rentG, rentRep + num('rentalInterest') + num('rentalTax') + num('rentalIns')) : 0;
+      const netRent = Math.max(0, rentG - rentDed);
+      $('rentNetLabel').textContent = rentG > 0 ? 'Net: ' + fmt(netRent) : '';
+      $('rentRepairLabel').textContent = rentG > 0 ? 'Auto 20%: -' + fmt(rentRep) : 'Auto 20% repairs';
+
+      const vehGross = num('vehicleHire');
+      const netVeh = Math.max(0, vehGross * 0.8);
+      const otherDirect = num('otherIncome');
+      const otherTotal = netVeh + otherDirect;
+      $('vehicleHireNet').textContent = vehGross > 0 ? '80% Taxable: ' + fmt(netVeh) : 'Auto 20% ded. (Sec. 75)';
+      $('otherNetLabel').textContent = otherTotal > 0 ? 'Net: +' + fmt(otherTotal) : '';
+
+      const presSales = state.bizMode === 'presumptive' ? num('presSales') : 0;
+      const bizRev = state.bizMode === 'regular' ? num('bizRev') : 0;
+      const bizExp = state.bizMode === 'regular' ? num('bizExp') : 0;
+      const netBiz = state.bizMode === 'presumptive' ? presSales * 0.15 : Math.max(0, bizRev - bizExp);
+      $('presTaxableLabel').textContent = presSales > 0 ? '15% Taxable: ' + fmt(netBiz) : 'Cap: Nu. 5,000,000';
+
+      const hasNonBiz = grossSal > 0 || rentG > 0 || vehGross > 0 || otherDirect > 0;
+      const isPurePres = state.bizMode === 'presumptive' && presSales > 0 && !hasNonBiz;
+      const warnings = [];
+      if (presSales > 5000000) warnings.push('Sales exceed Nu. 5,000,000 presumptive cap (Rule 151) — switch to Regular Business.');
+      if (state.bizMode === 'presumptive' && presSales > 0 && hasNonBiz) warnings.push('Presumptive 15% tax applies only when business is your sole income source.');
+      $('presWarn').textContent = warnings.join(' ');
+      $('presWarn').classList.toggle('hidden', warnings.length === 0);
+
+      $('purePresNote').classList.toggle('hidden', !isPurePres);
+      $('personalReliefsWrap').classList.toggle('hidden', isPurePres);
+
+      let eduRelief = 0, eduCap = 0, reliefsTotal = 0;
+      const totalAssess = netSal + netRent + otherTotal + netBiz;
+      if (!isPurePres) {
+        if (state.eduMode === 'no_receipts') { eduCap = 50000 * state.eduChildren; eduRelief = eduCap; }
+        else if (state.eduMode === 'with_receipts') { eduCap = 350000 * state.eduChildren; eduRelief = Math.min(num('eduExp'), eduCap); }
+        $('eduCapHint').textContent = state.eduMode === 'no_receipts'
+          ? 'Nu. 50,000 × ' + state.eduChildren + ' = ' + fmt(eduCap) + ' flat'
+          : 'Nu. 350,000 × ' + state.eduChildren + ' = ' + fmt(eduCap) + ' max cap';
+        $('eduExpCap').textContent = 'Cap: ' + fmt(eduCap);
+        $('eduReliefAmt').textContent = eduRelief > 0 ? '-' + fmt(eduRelief) : '';
+
+        const beforeAdj =
+          eduRelief +
+          Math.min(num('homeLoan'), 200000) +
+          Math.min(num('lifeIns'), 50000) +
+          Math.min(num('healthIns'), 50000) +
+          ($('disabilityChk').checked ? 40000 : 0) +
+          num('healthContrib');
+        const adj = Math.max(0, totalAssess - beforeAdj);
+        const don = Math.min(num('donations'), adj * 0.05);
+        reliefsTotal = totalAssess - Math.max(0, adj - don);
+      }
+      const taxable = Math.max(0, totalAssess - reliefsTotal);
+      const slab = applySlabs(taxable);
+      const rawChild = calcChildCredit(state.childCredit);
+      $('childCreditHint').textContent = 'Sec. 160 · 1st: 1k · 2nd: 1.25k · 3rd: 5k · 4th+: 10k each' + (rawChild > 0 ? ' (-' + fmt(rawChild) + ')' : '');
+
+      const appliedChild = Math.min(slab.total, rawChild);
+      const annualTax = Math.max(0, slab.total - appliedChild);
+
+      const s161 = !isPurePres && eduRelief > 0 && rawChild > 0;
+      $('sec161Warn').classList.toggle('hidden', !s161);
+      if (s161) $('sec161Warn').textContent = 'Section 161 Note: You cannot claim both Education Relief and Child Tax Credit for the same child under 18.';
+
+      const sTds = num('salaryTds'), rTds = num('rentalTds'), oTds = num('otherTds'), bTds = num('bizTds');
+      const totalTds = sTds + rTds + oTds + bTds;
+      $('totalTdsLabel').textContent = totalTds > 0 ? 'Total: -' + fmt(totalTds) : '';
+
+      const balance = annualTax - totalTds;
+      const isRefund = balance < 0;
+      const heroAmt = totalTds > 0 ? Math.abs(balance) : annualTax;
+      const heroLbl = totalTds > 0 && isRefund ? 'Estimated Tax Refund' : 'Final Tax Payable';
+      const totalGross = grossSal + rentG + vehGross + otherDirect + (state.bizMode === 'presumptive' ? presSales : bizRev);
+      const effRate = totalGross > 0 ? (annualTax / totalGross) * 100 : 0;
+
+      $('heroLabel').textContent = heroLbl;
+      $('heroAmt').textContent = fmt(heroAmt);
+      $('heroAmt').className = 'hero-amt mono ' + (isRefund || heroAmt === 0 ? 'green-txt' : 'brand-txt');
+      $('heroMeta').textContent = (totalTds > 0 ? 'Annual Tax: ' + fmt(annualTax) + ' · ' : '') + 'Effective Rate: ' + effRate.toFixed(2) + '% · Top Slab: ' + Math.round(slab.marginal * 100) + '%';
+
+      $('mHeroLabel').textContent = heroLbl;
+      $('mHeroAmt').textContent = fmt(heroAmt);
+      $('mHeroAmt').style.color = isRefund ? '#6ee7b7' : '#ffffff';
+      $('mHeroTaxable').textContent = fmt(taxable);
+      $('mHeroEff').textContent = effRate.toFixed(2) + '%';
+      $('mHeroSlab').textContent = Math.round(slab.marginal * 100) + '%';
+
+      const lines = [];
+      if (grossSal > 0) lines.push(['Employment (Net of 15%)', fmt(netSal)]);
+      if (rentG > 0) lines.push(['Rental (Net of Sec. 74)', fmt(netRent)]);
+      if (vehGross > 0) lines.push(['Vehicle / Machinery Hire (80%)', fmt(netVeh)]);
+      if (otherDirect > 0) lines.push(['Other Taxable Income (Sec. 39)', fmt(otherDirect)]);
+      if (netBiz > 0 || presSales > 0) lines.push([state.bizMode === 'presumptive' ? 'Presumptive Business (15%)' : 'Regular Business (Net)', fmt(netBiz)]);
+      if (reliefsTotal > 0) lines.push(['Less: Personal Reliefs', '-' + fmt(reliefsTotal), 'green-txt']);
+      lines.push(['Taxable Income', fmt(taxable), 'bold']);
+      lines.push(['Tax from Slabs (Sch. 1)', fmt(slab.total)]);
+      if (appliedChild > 0) lines.push(['Less: Child Tax Credit', '-' + fmt(appliedChild), 'green-txt']);
+      if (totalTds > 0) {
+        lines.push(['Less: Total TDS / WHT Paid', '-' + fmt(totalTds), 'green-txt']);
+        if (sTds > 0) lines.push(['Salary TDS', '-' + fmt(sTds), 'sub']);
+        if (rTds > 0) lines.push(['Rental TDS / WHT', '-' + fmt(rTds), 'sub']);
+        if (oTds > 0) lines.push(['Other / Vehicle Hire WHT', '-' + fmt(oTds), 'sub']);
+        if (bTds > 0) lines.push(['Business WHT / Advance', '-' + fmt(bTds), 'sub']);
+      }
+      lines.push([heroLbl, fmt(heroAmt), 'final']);
+
+      $('receiptRows').innerHTML = totalGross === 0
+        ? '<div class="hint">Enter annual salary, rent, vehicle hire/other income, or business sales to calculate your 2025 Bhutan tax instantly.</div>'
+        : lines.map(([k, v, cls]) => {
+            if (cls === 'sub') return '<div class="receipt-line receipt-sub"><span>' + k + '</span><span class="mono">' + v + '</span></div>';
+            const style = cls === 'bold' ? 'font-weight:700;border-top:1px solid #f1f5f9;margin-top:6px;padding-top:6px;' : cls === 'final' ? 'font-weight:700;border-top:1px solid #cbd5e1;margin-top:6px;padding-top:8px;' : '';
+            const c = cls === 'green-txt' ? 'green-txt' : cls === 'final' ? (isRefund || heroAmt === 0 ? 'green-txt' : 'brand-txt') : '';
+            return '<div class="receipt-line ' + c + '" style="' + style + '"><span>' + k + '</span><span class="mono">' + v + '</span></div>';
+          }).join('');
+
+      $('slabTableBody').innerHTML = slab.rows.map((r) =>
+        '<tr><td>' + r.label + '</td><td class="right mono">' + Math.round(r.rate * 100) + '%</td><td class="right mono">' + fmt(r.tax) + '</td></tr>'
+      ).join('');
+
+      lastSummaryText = 'Bhutan Income Tax Estimate (2025 Act)\n' + lines.map(([k, v]) => k + ': ' + v).join('\n');
+    }
+
+    function shareFromAndroid() {
+      if (window.DrukTaxAndroid) {
+        window.DrukTaxAndroid.shareText(lastSummaryText || 'DrukTax 2025 — Bhutan Income Tax Calculator');
+      } else {
+        copySummary();
+      }
+    }
+    async function copySummary() {
+      try {
+        await navigator.clipboard.writeText(lastSummaryText);
+        $('copyBtn').textContent = 'Copied!';
+        setTimeout(() => $('copyBtn').textContent = 'Copy', 1800);
+      } catch {}
+    }
+
+    function recalcMonthly() {
+      const g = num('mGross');
+      const { base, tds } = calcMonthlyTdsAmt(g);
+      const hc = $('mHealthChk').checked ? g * 0.01 : 0;
+      const take = Math.max(0, g - tds - hc - num('mPf') - num('mOther'));
+      $('mTdsAmt').textContent = fmt(tds);
+      $('mTakeHome').textContent = fmt(take);
+      $('mBreakdown').innerHTML =
+        '<div class="receipt-line"><span>Gross Monthly Salary</span><span class="mono">' + fmt(g) + '</span></div>' +
+        '<div class="receipt-line green-txt"><span>Less: 15% Rule 153 Reduction</span><span class="mono">-' + fmt(g * 0.15) + '</span></div>' +
+        '<div class="receipt-line" style="font-weight:700;"><span>Withholding Base (85%)</span><span class="mono">' + fmt(base) + '</span></div>' +
+        '<div class="receipt-line brand-txt" style="font-weight:700;"><span>Monthly TDS Withheld</span><span class="mono">' + fmt(tds) + '</span></div>' +
+        '<div class="receipt-line"><span>Annualized TDS (×12)</span><span class="mono">' + fmt(tds * 12) + '</span></div>';
+    }
+
+    function transferTdsToCalc() {
+      const g = num('mGross');
+      const { tds } = calcMonthlyTdsAmt(g);
+      $('salaryAmount').value = Math.round(g * 12);
+      $('healthContrib').value = Math.round(g * 12 * 0.01);
+      $('salaryTds').value = tds * 12;
+      switchTab('calc');
+      recalc();
+    }
+
+    $('refSlabsBody').innerHTML = SLABS.map((s) =>
+      '<tr><td class="mono">' + s.label + '</td><td class="right mono brand-txt" style="font-weight:700;">' + Math.round(s.rate * 100) + '%</td><td>' + s.formula + '</td></tr>'
+    ).join('');
+    recalc();
+    recalcMonthly();
+  </script>
+</body>
+</html>
